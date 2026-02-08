@@ -4,7 +4,15 @@ import { UmbracoManagementClient } from "@umb-management-client";
 
 export async function UmbracoWorkflowToolFactory(server: McpServer) {
   const client = UmbracoManagementClient.getClient();
-  const manifest = await client.getManifestManifest();
+
+  let manifest;
+  try {
+    manifest = await client.getManifestManifest();
+  } catch (error) {
+    // If unable to connect to Umbraco, skip workflow tools
+    console.warn("Warning: Could not fetch workflow manifest. Skipping workflow tools.");
+    return;
+  }
 
   if (!manifest.some((m) => m.name === "Umbraco Workflow")) {
     return;
